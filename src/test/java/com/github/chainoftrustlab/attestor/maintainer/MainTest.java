@@ -38,7 +38,7 @@ class MainTest {
         issues("maintainer", Examples.sourceCommitted());
 
         // when
-        var actual = Main.run(stub.context(Command.SOURCE_COMMITTED, "maintainer").config(), stub.time());
+        var actual = Main.run(stub.context(Command.SOURCE_COMMITTED, "maintainer.verified").config(), stub.time());
 
         // then
         then(actual.credential()).isEqualTo(Examples.sourceCommitted());

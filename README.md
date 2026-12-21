@@ -5,7 +5,8 @@ Software Supply Chain Security Through Verifiable Identity Chains and Impersonat
 proof of concept, not production.
 
 Source committed names the commit a pipeline run builds and is the run's first credential. The Delivery Pipeline of
-[rest-api](https://github.com/chain-of-trust-lab/rest-api) waits for it in Verify Source, for up to 1 hour.
+[app-verified](https://github.com/chain-of-trust-lab/app-verified) and
+[app-peer](https://github.com/chain-of-trust-lab/app-peer) waits for it in Verify Source, for up to 1 hour.
 maintainer-attestor offers the credential to the repository agent and waits for its decision: the agent's
 [repository-controller](https://github.com/chain-of-trust-lab/repository-controller) decides whether to accept it. The
 credentials follow [provenance/v1](https://chain-of-trust-lab.github.io/contexts/provenance/v1).
@@ -22,9 +23,15 @@ It reads the agent's admin API key from stdin and a GitHub token that can read t
 neither shows up in a process list, and it never prints either of them.
 
 ```shell
-GH_TOKEN=$(gh auth token) java -jar maintainer-attestor.jar --agent maintainer --agents-domain <agents domain> \
-    --repository chain-of-trust-lab/rest-api --run <run id> --commit <sha> < <file with the admin API key>
+GH_TOKEN=$(gh auth token) java -jar maintainer-attestor.jar --agent maintainer.verified --agents-domain goyes.info \
+    --repository chain-of-trust-lab/app-verified --run <run id> --commit <sha> < <file with the admin API key>
 ```
+
+`--agent` is the agent's name, its DNS name without the agents domain: each target app with agents has its own
+Maintainer agent, `maintainer.verified` for app-verified and `maintainer.peer` for app-peer. The tool calls the agent's
+admin API at `http://<agent>.<agents domain>`, so `--agent maintainer.verified --agents-domain goyes.info` reaches
+`http://maintainer.verified.goyes.info`. `--agent` and `--repository` are separate on purpose: the evaluation points one
+target app's Maintainer at another target app's repository as an attack.
 
 A failure ends with `ERROR: <what to do>` and exit code 1.
 
