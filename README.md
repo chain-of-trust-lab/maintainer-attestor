@@ -6,7 +6,7 @@ proof of concept, not production.
 
 Source committed names the commit a pipeline run builds and is the run's first credential. The Delivery Pipeline of
 [app-verified](https://github.com/chain-of-trust-lab/app-verified) and
-[app-peer](https://github.com/chain-of-trust-lab/app-peer) waits for it in Verify Source, for up to 1 hour.
+[app-peer](https://github.com/chain-of-trust-lab/app-peer) waits for it in Attest commit by maintainer, for up to 1 hour.
 maintainer-attestor offers the credential to the repository agent and waits for its decision: the agent's
 [repository-controller](https://github.com/chain-of-trust-lab/repository-controller) decides whether to accept it. The
 credentials follow [provenance/v1](https://chain-of-trust-lab.github.io/contexts/provenance/v1).
