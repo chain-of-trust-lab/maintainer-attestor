@@ -14,7 +14,7 @@ credentials follow [provenance/v1](https://chain-of-trust-lab.github.io/contexts
 ## What it checks
 
 maintainer-attestor reads the run from GitHub. It refuses to attest the run unless the run builds the commit given with
-`--commit` and is still running. It builds the run's `pipelineRun` the same way the pipeline does. The workflow digest
+`--commit` and is still running. It builds the run's `pipeline` the same way the pipeline does. The workflow digest
 is the sha256 of the workflow file in that commit.
 
 ## Usage

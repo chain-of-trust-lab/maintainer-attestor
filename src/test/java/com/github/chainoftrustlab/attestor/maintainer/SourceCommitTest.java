@@ -52,7 +52,7 @@ class SourceCommitTest {
         var credential = offer.at("/filter/ld_proof/credential");
         then(credential.path("id").asText()).startsWith("urn:uuid:");
         then(credential.path("issuanceDate").asText()).matches("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ");
-        then(Json.texts(credential.path("type"))).containsExactly("VerifiableCredential", "ProvenanceCredential", "SourceCommittedCredential");
+        then(Json.texts(credential.path("type"))).containsExactly("VerifiableCredential", "ProvenanceCredential", "SourceCommitted");
         then(unsigned(credential)).isEqualTo(unsigned(signed));
     }
 

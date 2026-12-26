@@ -43,7 +43,7 @@ class MainTest {
         // then
         then(actual.credential()).isEqualTo(Examples.sourceCommitted());
         var offered = Data.parse(stub.call("maintainer", "POST", SEND_OFFER).body());
-        then(offered.at("/filter/ld_proof/credential/credentialSubject/pipelineRun/workflowDigest").asText()).isEqualTo(Sha256.digest(WORKFLOW));
+        then(offered.at("/filter/ld_proof/credential/credentialSubject/pipeline/workflow/digest").asText()).isEqualTo(Sha256.digest(WORKFLOW));
         then(stub.calls("maintainer", "POST", "/present-proof-2.0/send-request")).isEmpty();
     }
 
@@ -71,8 +71,8 @@ class MainTest {
     }
 
     private static ObjectNode ofThisRun(ObjectNode credential) {
-        var pipelineRun = (ObjectNode) credential.at("/credentialSubject/pipelineRun");
-        pipelineRun.put("workflowDigest", Sha256.digest(WORKFLOW));
+        var workflow = (ObjectNode) credential.at("/credentialSubject/pipeline/workflow");
+        workflow.put("digest", Sha256.digest(WORKFLOW));
         return credential;
     }
 }
