@@ -5,8 +5,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.chainoftrustlab.acapy.support.Json;
 import com.github.chainoftrustlab.acapy.testing.Data;
 import com.github.chainoftrustlab.acapy.testing.StubAcaPy.Reply;
+import com.github.chainoftrustlab.attestor.core.attest.Context;
 import com.github.chainoftrustlab.attestor.core.attest.Progress;
 import com.github.chainoftrustlab.attestor.core.config.Command;
+import com.github.chainoftrustlab.attestor.core.config.Config;
 import com.github.chainoftrustlab.attestor.core.testing.Examples;
 import com.github.chainoftrustlab.attestor.core.testing.Stub;
 import java.util.List;
@@ -54,6 +56,44 @@ class SourceCommitTest {
         then(credential.path("issuanceDate").asText()).matches("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ");
         then(Json.texts(credential.path("type"))).containsExactly("VerifiableCredential", "ProvenanceCredential", "SourceCommitted");
         then(unsigned(credential)).isEqualTo(unsigned(signed));
+    }
+
+    @DisplayName("T2. GIVEN a reason, WHEN run, THEN offers a Source rejected credential with that reason")
+    @Test
+    void test2() {
+        // given
+        var signed = Examples.sourceCommitted();
+        stub.on("maintainer", "POST", "/issue-credential-2.0/send-offer", Reply.ok("{\"cred_ex_id\": \"x1\"}"));
+        stub.on("maintainer", "GET", "/issue-credential-2.0/records/x1", Reply.ok(obj("cred_ex_record", obj(
+                "cred_ex_id", "x1",
+                "state", "done",
+                "by_format", obj("cred_issue", obj("ld_proof", signed))
+        )).toString()));
+        var started = stub.started(Command.SOURCE_COMMITTED, "maintainer", Examples.MAINTAINER, Examples.REPOSITORY_AGENT);
+        var config = started.context().config();
+        var rejecting = new Config(
+                config.command(),
+                config.agent(),
+                config.agentsDomain(),
+                config.repository(),
+                config.runId(),
+                config.commit(),
+                config.organization(),
+                "not my commit",
+                config.adminKey(),
+                config.githubToken(),
+                config.githubApi()
+        );
+        var context = new Context(rejecting, started.context().agent(), started.context().github(), started.context().exchange());
+
+        // when
+        target.run(new Progress.RunFound(new Progress.Started(context, started.self(), started.custodian()), Examples.RUN));
+
+        // then
+        var offer = Data.parse(stub.call("maintainer", "POST", "/issue-credential-2.0/send-offer").body());
+        var credential = offer.at("/filter/ld_proof/credential");
+        then(Json.texts(credential.path("type"))).containsExactly("VerifiableCredential", "ProvenanceCredential", "SourceRejected");
+        then(credential.at("/credentialSubject/artifact/reason").asText()).isEqualTo("not my commit");
     }
 
     private static ObjectNode unsigned(JsonNode credential) {

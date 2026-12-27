@@ -1,6 +1,6 @@
 # maintainer-attestor
 
-maintainer-attestor issues Source committed for the Authorized Maintainer. It is part of the master thesis "Enhancing
+maintainer-attestor issues Source committed or Source rejected for the Authorized Maintainer. It is part of the master thesis "Enhancing
 Software Supply Chain Security Through Verifiable Identity Chains and Impersonation Prevention" at TU Berlin. This is a
 proof of concept, not production.
 
@@ -10,6 +10,11 @@ Source committed names the commit a pipeline run builds and is the run's first c
 maintainer-attestor offers the credential to the repository agent and waits for its decision: the agent's
 [repository-controller](https://github.com/chain-of-trust-lab/repository-controller) decides whether to accept it. The
 credentials follow [provenance/v1](https://chain-of-trust-lab.github.io/contexts/provenance/v1).
+
+## Rejecting a commit
+
+Add `--reject "<reason>"` to issue Source rejected instead. The run's Attest commit by maintainer job then fails, and so
+does every later run of the commit. A commit that was already attested cannot be rejected.
 
 ## What it checks
 

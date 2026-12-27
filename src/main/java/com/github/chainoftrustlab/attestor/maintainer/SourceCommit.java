@@ -12,8 +12,13 @@ public enum SourceCommit {
     public Progress.Issued run(Progress.RunFound found) {
         var started = found.started();
         var commit = started.context().config().commit();
-        var credential = ProvenanceCredentials.INSTANCE.sourceCommitted(started.self(), found.run(), commit, Instant.now());
+        var reason = started.context().config().reason();
+        var credentials = ProvenanceCredentials.INSTANCE;
+        var type = reason.isEmpty() ? CredentialType.SOURCE_COMMITTED : CredentialType.SOURCE_REJECTED;
+        var credential = reason.isEmpty()
+                ? credentials.sourceCommitted(started.self(), found.run(), commit, Instant.now())
+                : credentials.sourceRejected(started.self(), found.run(), commit, reason, Instant.now());
 
-        return CredentialOffer.INSTANCE.run(started, CredentialType.SOURCE_COMMITTED, found.run(), credential);
+        return CredentialOffer.INSTANCE.run(started, type, found.run(), credential);
     }
 }
